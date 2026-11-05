@@ -236,7 +236,7 @@ footer { padding: 4rem 2rem 5rem; text-align: center; }
 ===================================================== */
 .image-modal { position: fixed; inset: 0; z-index: 200; display: flex; justify-content: center; align-items: center; background: rgba(30,25,25,.96); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s ease; }
 .image-modal.active { opacity: 1; visibility: visible; }
-.modal-image-wrap { width: 90vw; max-width: 430px; max-height: 85vh; }
+.modal-image-wrap { width: 90vw; max-width: 430px; max-height: 85vh; overflow: hidden; touch-action: pan-y; }
 .modal-image-wrap img { width: 100%; max-height: 85vh; display: block; object-fit: contain; transform: scale(.95); opacity: 0; transition: transform .4s ease, opacity .3s ease; }
 .modal-image-wrap img { transform: scale(1); opacity: 1; }
 .modal-close { color: var(--color-white); font-size: 3rem; font-weight: 200; position: absolute; top: 1.5rem; right: 1.5rem; z-index: 3; }
@@ -245,7 +245,42 @@ footer { padding: 4rem 2rem 5rem; text-align: center; }
 .modal-prev { left: 1rem; }
 .modal-next { right: 1rem; }
 .modal-counter { color: var(--color-white); font-size: 1.5rem; position: absolute; transform: translateX(-50%); left: 50%; bottom: 2rem; }
+#modalImage {
+    display: block;
+    max-width: 100%;
+    max-height: 85vh;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+}
 
+/* 왼쪽으로 나가는 애니메이션 */
+#modalImage.slide-out-left {
+    transform: translateX(-100%);
+    opacity: 0;
+}
+
+/* 오른쪽으로 나가는 애니메이션 */
+#modalImage.slide-out-right {
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+/* 왼쪽에서 들어오는 애니메이션 */
+#modalImage.slide-in-left {
+    transform: translateX(-100%);
+    opacity: 0;
+}
+
+/* 오른쪽에서 들어오는 애니메이션 */
+#modalImage.slide-in-right {
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+/* 애니메이션 중 기본 위치 */
+#modalImage.slide-active {
+    transform: translateX(0);
+    opacity: 1;
+}
 
 
 /* =====================================================
