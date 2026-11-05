@@ -377,11 +377,9 @@
     <!-- IMAGE MODAL -->
     <div class="image-modal" id="imageModal">
         <button type="button" class="modal-close" id="modalClose">×</button>
-        <button type="button" class="modal-prev" id="modalPrev">‹</button>
         <div class="modal-image-wrap">
             <img src="" id="modalImage" alt="">
         </div>
-        <button type="button" class="modal-next" id="modalNext">›</button>
         <div class="modal-counter">
             <span id="currentImage">01</span>
             /
@@ -414,7 +412,7 @@
         }
         // 우선 지도부터 생성
         const map = new kakao.maps.Map(container, {
-            center: new kakao.maps.LatLng(37.5017476, 127.0659437),
+            center: new kakao.maps.LatLng(37.4985, 127.0505),
             level: 6
         });
         console.log('카카오 지도 생성 완료');
@@ -466,7 +464,7 @@
             Kakao.init("a0c4ee614885ee594fccef1bb3529b9d");
         }
         const invitationUrl = "https://smoooss.github.io/0424/";
-        const locationUrl = "https://map.kakao.com/link/map/트라디노이,37.5017476, 127.0659437";
+        const locationUrl = "https://map.kakao.com/link/map/트라디노이,37.4985,127.0505";
 
         shareButton.addEventListener("click", function () {
 
@@ -476,7 +474,7 @@
                 content: {
                     title: "동엽 ♥ 상미 결혼식",
                     description: "2027년 4월 24일 토요일 오후 5시\n" + "저희의 시작을 함께해주세요.",
-                    imageUrl: "https://smoooss.github.io/0424/resource/images/og-image.jpg",
+                    imageUrl: "https://smoooss.github.io/0424/resource/images/main.jpg",
                     link: {
                         webUrl: invitationUrl,
                         mobileWebUrl: invitationUrl
