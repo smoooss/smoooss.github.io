@@ -220,88 +220,176 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================================
-       GALLERY MODAL
+    GALLERY MODAL + SWIPE
     ===================================================== */
-    const galleryItems = document.querySelectorAll( ".gallery-item" );
-    const imageModal = document.getElementById( "imageModal" );
-    const modalImage = document.getElementById( "modalImage" );
-    const modalClose = document.getElementById( "modalClose" );
-    const modalPrev = document.getElementById( "modalPrev" );
-    const modalNext = document.getElementById( "modalNext" );
-    const currentImage = document.getElementById( "currentImage" );
-    const totalImage = document.getElementById( "totalImage" );
+    const galleryItems = document.querySelectorAll(".gallery-item");
+    const imageModal = document.getElementById("imageModal");
+    const modalImage = document.getElementById("modalImage");
+    const modalClose = document.getElementById("modalClose");
+    const currentImage = document.getElementById("currentImage");
+    const totalImage = document.getElementById("totalImage");
 
     let currentIndex = 0;
+    let startX = 0;
+    let startY = 0;
+    let isAnimating = false;
 
-    totalImage.textContent = String( galleryItems.length ).padStart(2, "0");
+    totalImage.textContent = String(galleryItems.length).padStart(2, "0");
 
+
+    /* 이미지 표시 */
     function showImage(index) {
 
-        if (index < 0) { index = galleryItems.length - 1; }
-        if (index >= galleryItems.length) { index = 0; }
+        if (index < 0) index = galleryItems.length - 1;
+        if (index >= galleryItems.length) index = 0;
+
         currentIndex = index;
 
-        const image = galleryItems[ currentIndex ].querySelector("img");
+        const image = galleryItems[currentIndex].querySelector("img");
+
         modalImage.src = image.src;
         modalImage.alt = image.alt;
-        currentImage.textContent = String( currentIndex + 1 ).padStart(2, "0");
+
+        currentImage.textContent = String(currentIndex + 1).padStart(2, "0");
     }
 
+
+    /* 모달 열기 */
     function openModal(index) {
+
         showImage(index);
-        imageModal.classList.add( "active" );
-        document.body.classList.add( "modal-open" );
+
+        imageModal.classList.add("active");
+        document.body.classList.add("modal-open");
     }
+
+
+    /* 모달 닫기 */
     function closeModal() {
-        imageModal.classList.remove( "active" );
-        document.body.classList.remove( "modal-open" );
+
+        imageModal.classList.remove("active");
+        document.body.classList.remove("modal-open");
     }
 
+
+    /* 이미지 슬라이드 */
+    function slideImage(direction) {
+
+        if (isAnimating || galleryItems.length <= 1) return;
+
+        isAnimating = true;
+
+        const outClass = direction === "next"
+            ? "slide-out-left"
+            : "slide-out-right";
+
+        const inClass = direction === "next"
+            ? "slide-in-right"
+            : "slide-in-left";
+
+        const activeClass = "slide-active";
+
+        // 기존 이미지 이동
+        modalImage.classList.remove(activeClass);
+        modalImage.classList.add(outClass);
+
+        setTimeout(function () {
+
+            // 다음 이미지 변경
+            const nextIndex = direction === "next"
+                ? currentIndex + 1
+                : currentIndex - 1;
+
+            showImage(nextIndex);
+
+            // 새 이미지 시작 위치
+            modalImage.style.transition = "none";
+            modalImage.classList.remove(outClass);
+            modalImage.classList.add(inClass);
+
+            // 브라우저에 위치 적용
+            modalImage.offsetHeight;
+
+            // 슬라이드 애니메이션
+            modalImage.style.transition = "";
+
+            requestAnimationFrame(function () {
+
+                modalImage.classList.remove(inClass);
+                modalImage.classList.add(activeClass);
+
+                setTimeout(function () {
+                    isAnimating = false;
+                }, 350);
+
+            });
+
+        }, 350);
+    }
+
+
+    /* 갤러리 클릭 */
     galleryItems.forEach(function (item, index) {
-        item.addEventListener( "click", function () {
-            openModal(index); });
-        }
-    );
-    modalClose.addEventListener( "click", closeModal );
-    modalPrev.addEventListener( "click", function () {
-        showImage( currentIndex - 1 );
-    });
-    modalNext.addEventListener( "click", function () {
-        showImage( currentIndex + 1 );
-    });
-    imageModal.addEventListener( "click", function (event) {
-        if ( event.target === imageModal ) { closeModal(); }
+
+        item.addEventListener("click", function () {
+            openModal(index);
+        });
+
     });
 
+
+    /* 모달 닫기 */
+    modalClose.addEventListener("click", closeModal);
+
+
+    /* 배경 클릭 시 닫기 */
+    imageModal.addEventListener("click", function (event) {
+
+        if (event.target === imageModal) {
+            closeModal();
+        }
+
+    });
 
 
     /* =====================================================
-       GALLERY SWIPE
+    GALLERY SWIPE
     ===================================================== */
-    let startX = 0;
-    let startY = 0;
 
-    imageModal.addEventListener( "touchstart", function (event) {
+    imageModal.addEventListener("touchstart", function (event) {
 
-            const touch = event.changedTouches[0];
-            startX = touch.screenX;
-            startY = touch.screenY;
+        if (event.touches.length > 1) return;
 
-        }, { passive: true }
-    );
-    imageModal.addEventListener( "touchend", function (event) {
+        startX = event.touches[0].screenX;
+        startY = event.touches[0].screenY;
 
-            const touch = event.changedTouches[0];
-            const diffX = startX - touch.screenX;
-            const diffY = startY - touch.screenY;
+    }, { passive: true });
 
-            if ( Math.abs(diffY) > Math.abs(diffX) ) { return; }
-            if ( Math.abs(diffX) < 50 ) { return; }
-            if (diffX > 0) { showImage( currentIndex + 1 ); }
-            else { showImage( currentIndex - 1 ); }
 
-        }, { passive: true }
-    );
+    imageModal.addEventListener("touchend", function (event) {
+
+        if (isAnimating || !imageModal.classList.contains("active")) return;
+
+        const touch = event.changedTouches[0];
+
+        const diffX = startX - touch.screenX;
+        const diffY = startY - touch.screenY;
+
+        // 세로 스크롤은 무시
+        if (Math.abs(diffY) > Math.abs(diffX)) return;
+
+        // 최소 스와이프 거리
+        if (Math.abs(diffX) < 50) return;
+
+        if (diffX > 0) {
+            // 왼쪽 스와이프 → 다음 이미지
+            slideImage("next");
+        } else {
+            // 오른쪽 스와이프 → 이전 이미지
+            slideImage("prev");
+        }
+
+    }, { passive: true });
 
 
 
